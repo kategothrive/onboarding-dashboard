@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onboarding dashboard za freelancere</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e4e2dc;
+    --accent: #2f5d50; --accent-soft: #e3eeea; --warn: #b7791f; --warn-soft: #fdf3e1;
+    --bad: #b42318; --bad-soft: #fde8e6; --ok: #2e7d4f; --ok-soft: #e5f4ea; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.45; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button { border: 0; background: none; padding: 8px 12px; border-radius: 8px; font: inherit; cursor: pointer; color: var(--muted); }
+  nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 60px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .kpi .label { color: var(--muted); font-size: 12.5px; }
+  .kpi .value { font-size: 22px; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi.bad .value { color: var(--bad); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 16px; margin: 0 0 12px; }
+  .card h3 { font-size: 14px; margin: 16px 0 8px; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .spread { justify-content: space-between; }
+  button.btn { border: 1px solid var(--line); background: var(--card); padding: 7px 12px; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; }
+  button.btn:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.danger { color: var(--bad); }
+  button.small { padding: 4px 9px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12.5px; border-bottom: 1px solid var(--line); padding: 8px 8px; white-space: nowrap; }
+  td { border-bottom: 1px solid var(--line); padding: 9px 8px; vertical-align: top; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover td { background: #faf9f6; }
+  tr.late1 td { background: var(--warn-soft); }
+  tr.late2 td { background: #fbe6cf; }
+  tr.late3 td { background: var(--bad-soft); }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; background: #eeede9; white-space: nowrap; }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.bad { background: var(--bad-soft); color: var(--bad); }
+  .pill.acc { background: var(--accent-soft); color: var(--accent); }
+  .task { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .task:last-child { border-bottom: 0; }
+  .task .body { flex: 1; }
+  .task .title { font-weight: 600; }
+  .task .meta { color: var(--muted); font-size: 13px; }
+  .pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .stage { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+  .stage.active { border-color: var(--accent); background: var(--accent-soft); }
+  .stage .n { font-size: 20px; font-weight: 650; }
+  .stage .l { font-size: 12px; color: var(--muted); }
+  form.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  input, select, textarea { font: inherit; font-size: 14px; color: var(--ink); padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+  textarea { min-height: 70px; resize: vertical; }
+  .full { grid-column: 1 / -1; }
+  .phase { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .phase .ph-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; font-size: 14px; color: var(--ink); flex-direction: row; }
+  .check input { margin-top: 3px; }
+  .check .tpl { color: var(--accent); font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .bar { height: 6px; background: #eeede9; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .bar > div { height: 100%; background: var(--accent); }
+  .tpl-layout { display: grid; grid-template-columns: 260px 1fr; gap: 16px; }
+  .tpl-list button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 9px; border-radius: 7px; font: inherit; font-size: 14px; cursor: pointer; }
+  .tpl-list button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  pre.mail { white-space: pre-wrap; font-family: inherit; background: #faf9f6; border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 0; }
+  .empty { color: var(--muted); padding: 18px 0; text-align: center; }
+  dialog { border: 0; border-radius: 12px; padding: 0; width: min(860px, 96vw); max-height: 92vh; }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog .dlg { padding: 20px; overflow: auto; max-height: 92vh; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 760px) { .task { flex-wrap: wrap; } .task .body { flex-basis: calc(100% - 90px); } .task > .row { width: 100%; justify-content: flex-end; } .tpl-layout { grid-template-columns: 1fr; } main { padding: 14px; } .hide-sm { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="appTitle">Onboarding dashboard</h1>
+    <div class="sub" id="appSub">Od prvog upita do naplate, na jednom mjestu</div>
+  </div>
+  <nav id="nav">
+    <button data-view="danas" class="active">Danas</button>
+    <button data-view="klijenti">Klijenti</button>
+    <button data-view="naplata">Naplata</button>
+    <button data-view="predlosci">Predlošci</button>
+    <button data-view="postavke">Postavke</button>
+  </nav>
+</header>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section id="view"></section>
+</main>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<dialog id="cfm" style="width:min(420px,92vw)"><div class="dlg"><p id="cfmText" style="margin-top:0"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="cfmNo">Odustani</button><button class="btn primary" id="cfmYes">Potvrdi</button></div></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   Onboarding dashboard za social media freelancere
+   Svi podaci ostaju u pregledniku (localStorage). Ništa se ne šalje na server.
+   ========================================================= */
+
+const STORAGE_KEY = 'onboarding-dashboard-v1';
+
+const STATUSES = ['Novi upit','Poziv dogovoren','Poziv održan','Ponuda poslana','Ugovor potpisan','Aktivan','Otkaz u tijeku','Završen','Izgubljen'];
+const STATUS_CLASS = { 'Aktivan':'ok', 'Ugovor potpisan':'acc', 'Ponuda poslana':'warn', 'Otkaz u tijeku':'warn', 'Izgubljen':'bad' };
+
+// Faze onboardinga i zadaci (tpl = broj predloška iz vodiča)
+const PHASES = [
+  { id:'f1', name:'1 Upit', tasks:[
+    { id:'f1a', t:'Klijent dobio automatsku potvrdu', tpl:'1' },
+    { id:'f1b', t:'Odgovor s linkom za termin poslan u 24 h', tpl:'2' } ] },
+  { id:'f2', name:'2 Uvodni poziv', tasks:[
+    { id:'f2a', t:'Priprema s Claudeom (prompt 1)' },
+    { id:'f2b', t:'Poziv održan' },
+    { id:'f2c', t:'Bilješke upisane' } ] },
+  { id:'f3', name:'3 Ponuda', tasks:[
+    { id:'f3a', t:'Ponuda poslana najkasnije 24 h nakon poziva', tpl:'3' },
+    { id:'f3b', t:'Follow-up 3. dan', tpl:'4' },
+    { id:'f3c', t:'Zadnji follow-up 7. dan', tpl:'5' } ] },
+  { id:'f4', name:'4 Ugovor i prvi račun', tasks:[
+    { id:'f4a', t:'Ugovor poslan na e-potpis', tpl:'6' },
+    { id:'f4b', t:'Ugovor potpisan i spremljen u mapu' },
+    { id:'f4c', t:'Prvi račun izdan' } ] },
+  { id:'f5', name:'5 Kickoff', tasks:[
+    { id:'f5a', t:'Dobrodošlica poslana', tpl:'7' },
+    { id:'f5b', t:'Onboarding upitnik predan' },
+    { id:'f5c', t:'Mapa klijenta napravljena i podijeljena' },
+    { id:'f5d', t:'Partnerski pristup dobiven' },
+    { id:'f5e', t:'Kickoff poziv održan' },
+    { id:'f5f', t:'Sažetak kickoffa poslan', tpl:'8' } ] },
+  { id:'f8', name:'8 Završetak', tasks:[
+    { id:'f8a', t:'Otkaz potvrđen u 24 h', tpl:'16' },
+    { id:'f8b', t:'Zadnji račun izdan' },
+    { id:'f8c', t:'Završni izvještaj poslan' },
+    { id:'f8d', t:'Primopredaja datoteka' },
+    { id:'f8e', t:'Partnerski pristup uklonjen' },
+    { id:'f8f', t:'Molba za preporuku (2 tjedna kasnije)', tpl:'17' } ] }
+];
+
+// Predlošci mailova. Polja u {vitičastim} zagradama popunjavaju se iz podataka.
+const TEMPLATES = [
+  { n:'1', name:'Automatski odgovor na upit', subject:'Hvala na upitu, javljam se u roku od 24 sata',
+    body:'Poštovani {ime},\n\nhvala što ste ispunili upitnik. Pregledat ću Vaše profile i javiti se u roku od 24 sata s prijedlogom termina za kratki razgovor.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'2', name:'Poziv na uvodni razgovor', subject:'{klijent} + {moje_ime}: termin za razgovor',
+    body:'Poštovani {ime},\n\npogledao/la sam Vaše profile i već vidim [jedan konkretan uvid]. Predlažem 30-minutni razgovor na kojem ćemo proći Vaše ciljeve i što bih ja promijenio/la.\n\nTermin odaberite ovdje: {link_termin}\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'2b', name:'Ljubazno odbijanje', subject:'Vaš upit za vođenje društvenih mreža',
+    body:'Poštovani {ime},\n\nhvala na povjerenju. Prema onome što ste naveli, trenutno nisam pravi izbor za Vaše potrebe [kratko: proračun, mreža ili vrsta usluge]. Preporučujem [alternativa]. Ako se situacija promijeni, rado ću se ponovno čuti.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'3', name:'Slanje ponude', subject:'Ponuda za vođenje društvenih mreža: {klijent}',
+    body:'Poštovani {ime},\n\nhvala na razgovoru. U privitku je ponuda prema onome što smo dogovorili: [jedna rečenica o cilju klijenta]. Ponuda vrijedi 14 dana.\n\nAko Vam odgovara, odgovorite s PRIHVAĆAM i šaljem ugovor na potpis.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'4', name:'Follow-up ponude (3. dan)', subject:'Re: Ponuda za vođenje društvenih mreža',
+    body:'Poštovani {ime},\n\nprovjeravam je li ponuda stigla i imate li pitanja. Rado ću prilagoditi paket ako nešto treba promijeniti.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'5', name:'Zadnji follow-up (7. dan)', subject:'Re: Ponuda za vođenje društvenih mreža',
+    body:'Poštovani {ime},\n\nneću Vas više opterećivati porukama. Ako ste odlučili pričekati ili ste našli drugo rješenje, sasvim u redu, bit će mi drago ako mi javite. Ako želite krenuti, termin za početak [mjesec] još je slobodan.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'6', name:'Ugovor na potpis', subject:'Ugovor na potpis: {klijent}',
+    body:'Poštovani {ime},\n\ndrago mi je da krećemo. Ugovor će Vam stići kao poveznica za elektronički potpis, potpis traje dvije minute. Odmah nakon potpisa šaljem račun za prvi mjesec i upute za početak.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'7', name:'Dobrodošlica', subject:'Dobrodošli! Tri koraka do prve objave',
+    body:'Poštovani {ime},\n\ndobrodošli! Da bismo prvu objavu imali [datum], trebam od Vas tri stvari do [datum]:\n\n1. Ispunite onboarding upitnik (15 minuta): {link_upitnik}\n2. U zajedničku mapu ubacite logo, fotografije i smjernice brenda: {mapa}\n3. Dodijelite mi partnerski pristup prema ovim uputama: [link ili upute]\n\nNakon toga zakazujemo kickoff od 45 minuta. Račun za prvi mjesec nalazi se u privitku, rok plaćanja je {rok_dana} dana.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'8', name:'Sažetak kickoffa', subject:'Sažetak kickoffa i ključni datumi',
+    body:'Poštovani {ime},\n\nhvala na kickoffu. Dogovorili smo:\n- [stupovi sadržaja]\n- [ton]\n- [formati]\n\nKljučni datumi: prvi kalendar na odobrenje [datum], prva objava [datum], prvi izvještaj [datum]. Svaki petak dobit ćete kratki tjedni pregled.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'9', name:'Content kalendar na odobrenje', subject:'Plan objava za {sljedeci_mjesec} čeka Vaše odobrenje',
+    body:'Poštovani {ime},\n\nplan za {sljedeci_mjesec} je spreman: [broj] objava, [broj] karusela i [broj] reelova. Pregledajte ga ovdje: [link].\n\nU stupcu Status odaberite Odobreno ili Izmjene, a komentare upišite u stupac Komentar. Molim odobrenje do [datum, 2 radna dana].\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'9b', name:'Podsjetnik za odobrenje', subject:'Podsjetnik: objave čekaju odobrenje',
+    body:'Poštovani {ime},\n\nkratki podsjetnik: [broj] objava čeka Vaše odobrenje ovdje: [link]. Prva od njih trebala bi izaći [datum], pa bi mi odobrenje do [datum] pomoglo da je objavimo na vrijeme.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'10', name:'Račun', subject:'Račun {broj} za {razdoblje}',
+    body:'Poštovani {ime},\n\nu privitku je račun {broj} za {razdoblje} u iznosu od {iznos}, s rokom plaćanja {rok}.\n\nHvala!\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'11', name:'Tjedni update', subject:'Tjedni pregled: {danas}',
+    body:'Poštovani {ime},\n\nkratki pregled tjedna:\n\n- Objavljeno: [broj] objava. Najbolje je prošla [objava] s [brojka].\n- Na odobrenju: [što] do [datum].\n- Sljedeći tjedan: [što izlazi].\n- Trebam od Vas: [što] ili „ništa, sve teče po planu”.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'12', name:'Mjesečni izvještaj', subject:'Izvještaj za {prosli_mjesec}: [najvažnija brojka]',
+    body:'Poštovani {ime},\n\nizvještaj za {prosli_mjesec} je ovdje: [link].\n\nUkratko: [3 rečenice iz sažetka].\n\nZa {ovaj_mjesec} predlažem [1 do 2 promjene]. Ako želite, rado ću ga proći s Vama u 15 minuta.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'13', name:'Prvi podsjetnik za plaćanje', subject:'Podsjetnik: račun {broj}',
+    body:'Poštovani {ime},\n\nmožda Vam je promaknuo račun {broj} od {iznos}, s rokom plaćanja {rok}. Ponovno ga šaljem u privitku. Ako je već plaćen, zanemarite ovu poruku.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'14', name:'Drugi podsjetnik za plaćanje', subject:'Račun {broj} je {dana_kasni} dana nakon roka',
+    body:'Poštovani {ime},\n\nračun {broj} od {iznos} još nije plaćen, a rok je istekao {rok}. Molim uplatu u sljedećih 5 dana. Prema čl. [broj] ugovora, nakon 15 dana kašnjenja rad se pauzira do uplate.\n\nAko postoji problem, javite mi pa ćemo naći rješenje.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'15', name:'Pauza rada', subject:'Pauza objava do uplate računa {broj}',
+    body:'Poštovani {ime},\n\nkako račun {broj} od {iznos} ni nakon 15 dana od roka nije plaćen, prema čl. [broj] ugovora od danas pauziram izradu i objavu sadržaja. Rad nastavljam isti dan kad uplata sjedne.\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'16', name:'Potvrda otkaza', subject:'Potvrda otkaza suradnje',
+    body:'Poštovani {ime},\n\npotvrđujem primitak otkaza. Prema ugovoru, zadnji dan suradnje je {zadnji_dan}, do kada isporučujem sve dogovorene objave. U zadnjem tjednu dobit ćete završni izvještaj i sve izvorne datoteke.\n\nBilo bi mi dragocjeno kad biste mi u jednoj rečenici napisali što sam mogao/la bolje.\n\nHvala na suradnji!\n\nLijep pozdrav,\n{moje_ime}' },
+  { n:'17', name:'Molba za preporuku', subject:'Hvala na suradnji',
+    body:'Poštovani {ime},\n\njoš jednom hvala na suradnji. Ako ste bili zadovoljni, puno bi mi značila kratka preporuka [na LinkedInu / Googleu: link] ili preporuka nekome tko treba pomoć s društvenim mrežama.\n\nLijep pozdrav,\n{moje_ime}' }
+];
+
+const MONTHS = ['siječanj','veljača','ožujak','travanj','svibanj','lipanj','srpanj','kolovoz','rujan','listopad','studeni','prosinac'];
+
+/* ---------- Pohrana ---------- */
+function defaultState() {
+  return {
+    settings: { ime:'', obrt:'', email:'', iban:'', rokDana:8, danRacuna:1, prag:60000, linkTermin:'', linkUpitnik:'', valuta:'EUR' },
+    clients: [], invoices: [], done: {}
+  };
+}
+let state = load();
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (s && s.settings) return Object.assign(defaultState(), s); } catch (e) {}
+  return defaultState();
+}
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { toast('Spremanje nije uspjelo: preglednik ne dopušta lokalnu pohranu.'); } }
+
+/* ---------- Pomoćne funkcije ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+function today() { const d = new Date(); d.setHours(0,0,0,0); return d; }
+function parseD(s) { if (!s) return null; const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function iso(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function fmtD(s) { const d = typeof s === 'string' ? parseD(s) : s; return d ? `${d.getDate()}. ${d.getMonth()+1}. ${d.getFullYear()}.` : '—'; }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
+function money(n) { return new Intl.NumberFormat('hr-HR', { style:'currency', currency: state.settings.valuta || 'EUR' }).format(Number(n) || 0); }
+function ym(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
+function monthName(d) { return MONTHS[d.getMonth()]; }
+function weekKey(d) { const t = new Date(d); t.setDate(t.getDate() - ((t.getDay()+6)%7)); return iso(t); }
+function ask(msg) {
+  return new Promise(res => { const d = $('#cfm'); $('#cfmText').textContent = msg;
+    const done = v => { d.close(); res(v); }; $('#cfmYes').onclick = () => done(true); $('#cfmNo').onclick = () => done(false); d.oncancel = () => res(false); d.showModal(); });
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+function clientById(id) { return state.clients.find(c => c.id === id); }
+function firstName(c) { return (c?.kontakt || '').split(' ')[0] || '[ime]'; }
+
+function invoiceInfo(inv) {
+  const rok = inv.rok ? parseD(inv.rok) : addDays(parseD(inv.izdan), Number(state.settings.rokDana) || 8);
+  let status = 'Čeka uplatu', late = 0;
+  if (inv.uplata) status = 'Plaćen';
+  else { late = Math.max(0, daysBetween(rok, today())); if (late > 0) status = 'Kasni'; }
+  let action = '', tpl = '';
+  if (!inv.uplata) {
+    if (late >= 30) { action = 'Opomena pred ovrhu'; }
+    else if (late >= 15) { action = 'Pauza rada'; tpl = '15'; }
+    else if (late >= 10) { action = 'Drugi podsjetnik'; tpl = '14'; }
+    else if (late >= 3) { action = 'Prvi podsjetnik'; tpl = '13'; }
+  }
+  return { rok, status, late, action, tpl };
+}
+
+/* ---------- KPI ---------- */
+function renderKpis() {
+  const active = state.clients.filter(c => c.status === 'Aktivan');
+  const mrr = active.reduce((s, c) => s + (Number(c.iznos) || 0), 0);
+  const year = today().getFullYear();
+  let paidYear = 0, open = 0, lateCount = 0;
+  state.invoices.forEach(inv => {
+    const i = invoiceInfo(inv);
+    if (inv.uplata && parseD(inv.uplata).getFullYear() === year) paidYear += Number(inv.iznos) || 0;
+    if (!inv.uplata) open += Number(inv.iznos) || 0;
+    if (i.status === 'Kasni') lateCount++;
+  });
+  const left = (Number(state.settings.prag) || 0) - paidYear;
+  $('#kpis').innerHTML = `
+    <div class="kpi"><div class="label">Aktivni klijenti</div><div class="value">${active.length}</div></div>
+    <div class="kpi"><div class="label">Mjesečni prihod (aktivni)</div><div class="value">${money(mrr)}</div></div>
+    <div class="kpi"><div class="label">Naplaćeno ${year}.</div><div class="value">${money(paidYear)}</div></div>
+    <div class="kpi"><div class="label">Čeka uplatu</div><div class="value">${money(open)}</div></div>
+    <div class="kpi ${lateCount ? 'bad' : ''}"><div class="label">Računa u kašnjenju</div><div class="value">${lateCount}</div></div>
+    <div class="kpi"><div class="label">Do praga paušala</div><div class="value">${money(left)}</div></div>`;
+}
+
+/* ---------- Danas: automatski popis zadataka ---------- */
+function buildTasks() {
+  const t = today(), tasks = [];
+  const add = (prio, title, meta, clientId, tpl, doneKey, invId) => tasks.push({ prio, title, meta, clientId, tpl, doneKey, invId });
+  const isDone = k => state.done[k];
+
+  state.clients.forEach(c => {
+    const ck = c.checklist || {};
+    if (c.status === 'Novi upit' && !ck.f1b) {
+      const due = c.datumUpita ? addDays(parseD(c.datumUpita), 1) : t;
+      add(daysBetween(t, due) <= 0 ? 1 : 2, `Odgovori na upit: ${c.naziv}`, `Rok ${fmtD(due)} · predložak 2 s linkom za termin`, c.id, '2', null);
+    }
+    if (c.status === 'Poziv održan' && !ck.f3a) {
+      const due = c.datumPoziva ? addDays(parseD(c.datumPoziva), 1) : t;
+      add(1, `Pošalji ponudu: ${c.naziv}`, `Najkasnije ${fmtD(due)} (24 h nakon poziva) · prompt 2 + predložak 3`, c.id, '3', null);
+    }
+    if (c.status === 'Ponuda poslana' && c.datumPonude) {
+      const d = daysBetween(parseD(c.datumPonude), t);
+      if (d >= 7 && !ck.f3c) add(2, `Zadnji follow-up: ${c.naziv}`, `Ponuda poslana prije ${d} dana · predložak 5`, c.id, '5', null);
+      else if (d >= 3 && !ck.f3b) add(2, `Follow-up ponude: ${c.naziv}`, `Ponuda poslana prije ${d} dana · predložak 4`, c.id, '4', null);
+    }
+    if (c.status === 'Ugovor potpisan') {
+      const next = PHASES.slice(3, 5).flatMap(p => p.tasks).find(x => !ck[x.id]);
+      if (next) add(2, `Onboarding: ${c.naziv}`, `Sljedeći korak: ${next.t}${next.tpl ? ' · predložak ' + next.tpl : ''}`, c.id, next.tpl || '', null);
+    }
+    if (c.status === 'Otkaz u tijeku') {
+      const next = PHASES[5].tasks.find(x => !ck[x.id]);
+      if (next) add(2, `Završetak suradnje: ${c.naziv}`, `Sljedeći korak: ${next.t}${c.zadnjiDan ? ' · zadnji dan ' + fmtD(c.zadnjiDan) : ''}`, c.id, next.tpl || '', null);
+    }
+    if (c.status === 'Aktivan') {
+      const m = ym(t);
+      const hasInv = state.invoices.some(i => i.clientId === c.id && i.mjesec === m);
+      if (t.getDate() >= (Number(state.settings.danRacuna) || 1) && !hasInv)
+        add(1, `Izdaj račun za ${monthName(t)}: ${c.naziv}`, `${money(c.iznos)} · nakon izdavanja dodaj ga u Naplatu · predložak 10`, c.id, '10', null);
+      const prev = new Date(t.getFullYear(), t.getMonth()-1, 1);
+      const kIz = `izvj-${c.id}-${ym(prev)}`;
+      if (t.getDate() <= 5 && !isDone(kIz)) add(2, `Mjesečni izvještaj za ${monthName(prev)}: ${c.naziv}`, `Rok 5. u mjesecu · prompt 5 + predložak 12`, c.id, '12', kIz);
+      const nxt = new Date(t.getFullYear(), t.getMonth()+1, 1);
+      const kKal = `kal-${c.id}-${ym(nxt)}`;
+      if (t.getDate() >= 10 && t.getDate() <= 20 && !isDone(kKal)) add(3, `Content kalendar za ${monthName(nxt)}: ${c.naziv}`, `Na odobrenje do 20. u mjesecu · predložak 9`, c.id, '9', kKal);
+      const kTj = `tjedni-${c.id}-${weekKey(t)}`;
+      if (t.getDay() === 5 && !isDone(kTj)) add(2, `Tjedni update: ${c.naziv}`, `Svaki petak · prompt 4 + predložak 11`, c.id, '11', kTj);
+    }
+  });
+
+  state.invoices.forEach(inv => {
+    const i = invoiceInfo(inv); const c = clientById(inv.clientId);
+    const key = `nap-${inv.id}-${i.action}`;
+    if (i.action && !isDone(key)) add(1, `${i.action}: račun ${inv.broj} (${c ? c.naziv : 'klijent'})`, `${i.late} dana nakon roka · ${money(inv.iznos)}${i.tpl ? ' · predložak ' + i.tpl : ' · formulaciju dogovori s knjigovođom ili odvjetnikom'}`, inv.clientId, i.tpl, key, inv.id);
+  });
+
+  return tasks.sort((a, b) => a.prio - b.prio);
+}
+
+function renderDanas() {
+  const tasks = buildTasks();
+  const t = today();
+  const days = ['nedjelja','ponedjeljak','utorak','srijeda','četvrtak','petak','subota'];
+  $('#view').innerHTML = `
+    <div class="card">
+      <div class="row spread"><h2>Danas, ${days[t.getDay()]} ${fmtD(t)}</h2><span class="muted">${tasks.length} ${tasks.length === 1 ? 'zadatak' : (tasks.length % 10 >= 2 && tasks.length % 10 <= 4 && (tasks.length < 10 || tasks.length > 20)) ? 'zadatka' : 'zadataka'}</span></div>
+      ${tasks.length ? tasks.map((x, idx) => `
+        <div class="task">
+          <span class="pill ${x.prio === 1 ? 'bad' : x.prio === 2 ? 'warn' : ''}">${x.prio === 1 ? 'Hitno' : x.prio === 2 ? 'Danas' : 'Ovaj tjedan'}</span>
+          <div class="body"><div class="title">${esc(x.title)}</div><div class="meta">${esc(x.meta)}</div></div>
+          <div class="row">
+            ${x.tpl ? `<button class="btn small" data-act="tpl" data-i="${idx}">Predložak ${esc(x.tpl)}</button>` : ''}
+            ${x.doneKey ? `<button class="btn small" data-act="done" data-i="${idx}">Gotovo</button>` : `<button class="btn small" data-act="open" data-i="${idx}">Otvori</button>`}
+          </div>
+        </div>`).join('') : `<div class="empty">Nema zadataka za danas. ${state.clients.length ? '' : 'Dodaj prvog klijenta u kartici Klijenti ili u Postavkama učitaj primjer.'}</div>`}
+    </div>
+    <div class="card">
+      <h2>Mjesečni ritam</h2>
+      <table><tr><th>Kada</th><th>Što</th><th class="hide-sm">Predložak</th></tr>
+        <tr><td>${esc(state.settings.danRacuna)}. u mjesecu</td><td>Račun za tekući mjesec, rok ${esc(state.settings.rokDana)} dana</td><td class="hide-sm">10</td></tr>
+        <tr><td>Do 5. u mjesecu</td><td>Mjesečni izvještaj za prošli mjesec</td><td class="hide-sm">12</td></tr>
+        <tr><td>Do 20. u mjesecu</td><td>Content kalendar za idući mjesec na odobrenje</td><td class="hide-sm">9</td></tr>
+        <tr><td>Svaki petak</td><td>Tjedni update</td><td class="hide-sm">11</td></tr>
+      </table>
+    </div>`;
+  $('#view').querySelectorAll('button[data-act]').forEach(b => b.onclick = () => {
+    const x = tasks[Number(b.dataset.i)];
+    if (b.dataset.act === 'tpl') openTemplate(x.tpl, x.clientId, x.invId);
+    if (b.dataset.act === 'done') { state.done[x.doneKey] = true; save(); render(); toast('Označeno kao gotovo'); }
+    if (b.dataset.act === 'open') x.invId ? editInvoice(x.invId) : editClient(x.clientId);
+  });
+}
+
+/* ---------- Klijenti ---------- */
+let statusFilter = '';
+function phaseProgress(c) {
+  const ck = c.checklist || {}; const all = PHASES.slice(0, 5).flatMap(p => p.tasks);
+  return Math.round(all.filter(x => ck[x.id]).length / all.length * 100);
+}
+function renderKlijenti() {
+  const counts = Object.fromEntries(STATUSES.map(s => [s, state.clients.filter(c => c.status === s).length]));
+  const list = state.clients.filter(c => !statusFilter || c.status === statusFilter);
+  $('#view').innerHTML = `
+    <div class="pipeline">
+      ${STATUSES.map(s => `<div class="stage ${statusFilter === s ? 'active' : ''}" data-s="${esc(s)}"><div class="n">${counts[s]}</div><div class="l">${esc(s)}</div></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="row spread"><h2>${statusFilter ? esc(statusFilter) : 'Svi klijenti'}</h2>
+        <div class="row">${statusFilter ? '<button class="btn small" id="clr">Prikaži sve</button>' : ''}<button class="btn primary" id="addC">+ Novi klijent</button></div></div>
+      ${list.length ? `<table>
+        <tr><th>Klijent</th><th>Status</th><th class="hide-sm">Kontakt</th><th class="hide-sm">Paket</th><th class="num">Mjesečno</th><th class="hide-sm">Onboarding</th></tr>
+        ${list.map(c => `<tr class="clickable" data-id="${c.id}">
+          <td><strong>${esc(c.naziv)}</strong></td>
+          <td><span class="pill ${STATUS_CLASS[c.status] || ''}">${esc(c.status)}</span></td>
+          <td class="hide-sm">${esc(c.kontakt)}<div class="muted">${esc(c.email)}</div></td>
+          <td class="hide-sm">${esc(c.paket)}</td>
+          <td class="num">${c.iznos ? money(c.iznos) : '—'}</td>
+          <td class="hide-sm" style="min-width:110px">${phaseProgress(c)} %<div class="bar"><div style="width:${phaseProgress(c)}%"></div></div></td>
+        </tr>`).join('')}</table>` : '<div class="empty">Nema klijenata u ovom statusu.</div>'}
+    </div>`;
+  $('#view').querySelectorAll('.stage').forEach(el => el.onclick = () => { statusFilter = statusFilter === el.dataset.s ? '' : el.dataset.s; renderKlijenti(); });
+  $('#view').querySelectorAll('tr[data-id]').forEach(el => el.onclick = () => editClient(el.dataset.id));
+  $('#addC').onclick = () => editClient(null);
+  if ($('#clr')) $('#clr').onclick = () => { statusFilter = ''; renderKlijenti(); };
+}
+
+function editClient(id) {
+  const c = id ? JSON.parse(JSON.stringify(clientById(id))) : { id: uid(), status:'Novi upit', datumUpita: iso(today()), checklist:{} };
+  const f = (k, label, type='text', extra='') => `<label>${label}<input name="${k}" type="${type}" value="${esc(c[k] || '')}" ${extra}></label>`;
+  const showPhases = c.status === 'Otkaz u tijeku' || c.status === 'Završen' ? PHASES : PHASES.slice(0, 5);
+  $('#dlgBody').innerHTML = `
+    <div class="row spread"><h2 style="margin:0">${id ? esc(c.naziv) : 'Novi klijent'}</h2><button class="btn small" id="x">Zatvori</button></div>
+    <form class="grid" id="cf" style="margin-top:14px">
+      ${f('naziv','Naziv tvrtke ili obrta','text','required')}
+      <label>Status<select name="status">${STATUSES.map(s => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      ${f('kontakt','Kontakt osoba')}
+      ${f('email','E-mail','email')}
+      ${f('mobitel','Mobitel')}
+      ${f('izvor','Izvor (web obrazac, preporuka…)')}
+      ${f('paket','Paket')}
+      ${f('iznos','Mjesečni iznos','number','step="0.01" min="0"')}
+      ${f('datumUpita','Datum upita','date')}
+      ${f('datumPoziva','Datum uvodnog poziva','date')}
+      ${f('datumPonude','Datum slanja ponude','date')}
+      ${f('pocetak','Početak suradnje','date')}
+      ${f('zadnjiDan','Zadnji dan suradnje','date')}
+      ${f('mapa','Link na mapu (Drive)','url')}
+      <label class="full">Bilješke / razlog gubitka<textarea name="biljeske">${esc(c.biljeske || '')}</textarea></label>
+    </form>
+    <h3>Koraci onboardinga</h3>
+    ${showPhases.map(p => { const done = p.tasks.filter(x => (c.checklist||{})[x.id]).length; return `
+      <div class="phase"><div class="ph-head"><span>${p.name}</span><span class="muted">${done}/${p.tasks.length}</span></div>
+      ${p.tasks.map(x => `<label class="check"><input type="checkbox" data-t="${x.id}" ${(c.checklist||{})[x.id] ? 'checked' : ''}><span>${esc(x.t)} ${x.tpl ? `<span class="tpl" data-tpl="${x.tpl}">predložak ${x.tpl}</span>` : ''}</span></label>`).join('')}</div>`; }).join('')}
+    <div class="row spread" style="margin-top:14px">
+      <div>${id ? '<button class="btn danger" id="del">Obriši klijenta</button>' : ''}</div>
+      <div class="row"><button class="btn" id="cancel">Odustani</button><button class="btn primary" id="saveC">Spremi</button></div>
+    </div>`;
+  const dlg = $('#dlg'); dlg.showModal();
+  const close = () => dlg.close();
+  $('#x').onclick = close; $('#cancel').onclick = close;
+  $('#dlgBody').querySelectorAll('.tpl').forEach(el => el.onclick = e => { e.preventDefault(); collect(); close(); persist(); openTemplate(el.dataset.tpl, c.id); });
+  function collect() {
+    new FormData($('#cf')).forEach((v, k) => c[k] = v);
+    c.checklist = {}; $('#dlgBody').querySelectorAll('input[data-t]').forEach(i => { if (i.checked) c.checklist[i.dataset.t] = true; });
+  }
+  function persist() {
+    if (!c.naziv) return false;
+    const idx = state.clients.findIndex(x => x.id === c.id);
+    if (idx >= 0) state.clients[idx] = c; else state.clients.push(c);
+    save(); render(); return true;
+  }
+  $('#saveC').onclick = () => { collect(); if (!persist()) { toast('Upiši naziv klijenta'); return; } close(); toast('Klijent spremljen'); };
+  if ($('#del')) $('#del').onclick = () => {
+    ask(`Obrisati klijenta ${c.naziv}? Njegovi računi ostaju u Naplati.`).then(ok => { if (!ok) return;
+    state.clients = state.clients.filter(x => x.id !== c.id); save(); close(); render(); });
+  };
+}
+
+/* ---------- Naplata ---------- */
+function renderNaplata() {
+  const rows = [...state.invoices].sort((a, b) => (b.izdan || '').localeCompare(a.izdan || ''));
+  $('#view').innerHTML = `
+    <div class="card">
+      <div class="row spread"><h2>Računi</h2><button class="btn primary" id="addI">+ Novi račun</button></div>
+      <p class="muted" style="margin-top:0">Rok plaćanja automatski je datum izdavanja + ${esc(state.settings.rokDana)} dana. Redovi se boje: žuto od 1. dana kašnjenja, narančasto od 10., crveno od 15.</p>
+      ${rows.length ? `<table>
+        <tr><th>Broj</th><th>Klijent</th><th class="hide-sm">Razdoblje</th><th class="num">Iznos</th><th class="hide-sm">Rok</th><th>Status</th><th class="hide-sm">Sljedeća akcija</th><th class="hide-sm">KPR</th></tr>
+        ${rows.map(inv => { const i = invoiceInfo(inv); const c = clientById(inv.clientId);
+          const cls = i.late >= 15 ? 'late3' : i.late >= 10 ? 'late2' : i.late >= 1 ? 'late1' : '';
+          return `<tr class="clickable ${cls}" data-id="${inv.id}">
+            <td><strong>${esc(inv.broj)}</strong></td><td>${esc(c ? c.naziv : '—')}</td><td class="hide-sm">${esc(inv.razdoblje)}</td>
+            <td class="num">${money(inv.iznos)}</td><td class="hide-sm">${fmtD(i.rok)}</td>
+            <td><span class="pill ${i.status === 'Plaćen' ? 'ok' : i.status === 'Kasni' ? 'bad' : 'warn'}">${i.status}${i.late ? ` · ${i.late} d` : ''}</span></td>
+            <td class="hide-sm">${esc(i.action) || '—'}</td><td class="hide-sm">${inv.kpr ? '✓' : ''}</td></tr>`; }).join('')}
+      </table>` : '<div class="empty">Još nema računa.</div>'}
+    </div>
+    <div class="card">
+      <h2>Fakturiranje za paušalni obrt</h2>
+      <p style="margin:0">Od 1. siječnja 2027. paušalisti izvan sustava PDV-a moraju poslovnim klijentima (B2B) izdavati eRačune, npr. kroz besplatnu aplikaciju MIKROeRAČUN u ePoreznoj. Na svaki račun stavi napomenu: „Porezni obveznik nije u sustavu PDV-a, PDV nije obračunat temeljem čl. 90. st. 2. Zakona o PDV-u”. Kad uplata sjedne, upiši je u knjigu prometa (KPR) i ovdje. Ovo nije porezni savjet: prije prvog računa provjeri pravila s knjigovođom.</p>
+    </div>`;
+  $('#view').querySelectorAll('tr[data-id]').forEach(el => el.onclick = () => editInvoice(el.dataset.id));
+  $('#addI').onclick = () => editInvoice(null);
+}
+
+function nextInvoiceNumber() {
+  const y = today().getFullYear();
+  const nums = state.invoices.filter(i => (i.izdan || '').startsWith(String(y))).map(i => parseInt(i.broj, 10)).filter(n => !isNaN(n));
+  return `${(nums.length ? Math.max(...nums) : 0) + 1}-1-1`;
+}
+
+function editInvoice(id, presetClient) {
+  const t = today();
+  const inv = id ? { ...state.invoices.find(i => i.id === id) } :
+    { id: uid(), broj: nextInvoiceNumber(), izdan: iso(t), mjesec: ym(t), razdoblje: `${monthName(t)} ${t.getFullYear()}.`, clientId: presetClient || '', iznos: presetClient ? clientById(presetClient)?.iznos : '' };
+  const opts = state.clients.map(c => `<option value="${c.id}" ${c.id === inv.clientId ? 'selected' : ''}>${esc(c.naziv)}</option>`).join('');
+  $('#dlgBody').innerHTML = `
+    <div class="row spread"><h2 style="margin:0">${id ? 'Račun ' + esc(inv.broj) : 'Novi račun'}</h2><button class="btn small" id="x">Zatvori</button></div>
+    <form class="grid" id="if" style="margin-top:14px">
+      <label>Broj računa<input name="broj" value="${esc(inv.broj)}" required></label>
+      <label>Klijent<select name="clientId"><option value="">Odaberi</option>${opts}</select></label>
+      <label>Razdoblje<input name="razdoblje" value="${esc(inv.razdoblje)}"></label>
+      <label>Mjesec obračuna<input name="mjesec" type="month" value="${esc(inv.mjesec || '')}"></label>
+      <label>Iznos<input name="iznos" type="number" step="0.01" min="0" value="${esc(inv.iznos)}"></label>
+      <label>Datum izdavanja<input name="izdan" type="date" value="${esc(inv.izdan)}"></label>
+      <label>Rok plaćanja (prazno = automatski)<input name="rok" type="date" value="${esc(inv.rok || '')}"></label>
+      <label>Datum uplate<input name="uplata" type="date" value="${esc(inv.uplata || '')}"></label>
+      <label class="check full"><input type="checkbox" name="kpr" ${inv.kpr ? 'checked' : ''}> Uplata upisana u knjigu prometa (KPR)</label>
+      <label class="full">Napomena<textarea name="napomena">${esc(inv.napomena || '')}</textarea></label>
+    </form>
+    <div class="row spread" style="margin-top:14px">
+      <div>${id ? '<button class="btn danger" id="del">Obriši račun</button>' : ''}</div>
+      <div class="row">${id ? '<button class="btn" id="mail">Predložak 10</button>' : ''}<button class="btn" id="cancel">Odustani</button><button class="btn primary" id="saveI">Spremi</button></div>
+    </div>`;
+  const dlg = $('#dlg'); dlg.showModal(); const close = () => dlg.close();
+  $('#x').onclick = close; $('#cancel').onclick = close;
+  $('#saveI').onclick = () => {
+    const fd = new FormData($('#if')); fd.forEach((v, k) => inv[k] = v); inv.kpr = !!fd.get('kpr');
+    if (!inv.clientId) { toast('Odaberi klijenta'); return; }
+    const idx = state.invoices.findIndex(x => x.id === inv.id);
+    if (idx >= 0) state.invoices[idx] = inv; else state.invoices.push(inv);
+    save(); close(); render(); toast('Račun spremljen');
+  };
+  if ($('#mail')) $('#mail').onclick = () => { close(); openTemplate('10', inv.clientId, inv.id); };
+  if ($('#del')) $('#del').onclick = () => ask(`Obrisati račun ${inv.broj}?`).then(ok => { if (!ok) return; state.invoices = state.invoices.filter(x => x.id !== inv.id); save(); close(); render(); });
+}
+
+/* ---------- Predlošci ---------- */
+let tplSel = { n:'1', clientId:'', invId:'' };
+function fillTemplate(tpl, c, inv) {
+  const t = today(), s = state.settings;
+  const prev = new Date(t.getFullYear(), t.getMonth()-1, 1), next = new Date(t.getFullYear(), t.getMonth()+1, 1);
+  const info = inv ? invoiceInfo(inv) : null;
+  const map = {
+    ime: c ? firstName(c) : '[ime]', klijent: c?.naziv || '[naziv tvrtke]', moje_ime: s.ime || '[tvoje ime]',
+    link_termin: s.linkTermin || '[link na rezervaciju termina]', link_upitnik: s.linkUpitnik || '[link na onboarding upitnik]',
+    mapa: c?.mapa || '[link na mapu]', rok_dana: s.rokDana, zadnji_dan: c?.zadnjiDan ? fmtD(c.zadnjiDan) : '[datum]',
+    broj: inv?.broj || '[broj računa]', razdoblje: inv?.razdoblje || '[razdoblje]', iznos: inv ? money(inv.iznos) : '[iznos]',
+    rok: info ? fmtD(info.rok) : '[rok plaćanja]', dana_kasni: info ? info.late : '[broj]',
+    danas: fmtD(t), prosli_mjesec: monthName(prev), ovaj_mjesec: monthName(t), sljedeci_mjesec: monthName(next)
+  };
+  const rep = str => str.replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : m)).replace(/(\d{4}\.)\./g, '$1');
+  return { subject: rep(tpl.subject), body: rep(tpl.body) };
+}
+function openTemplate(n, clientId, invId) { tplSel = { n: n || '1', clientId: clientId || '', invId: invId || '' }; go('predlosci'); }
+function renderPredlosci() {
+  const tpl = TEMPLATES.find(x => x.n === tplSel.n) || TEMPLATES[0];
+  const c = clientById(tplSel.clientId);
+  const invs = state.invoices.filter(i => i.clientId === tplSel.clientId);
+  const inv = invs.find(i => i.id === tplSel.invId) || null;
+  const out = fillTemplate(tpl, c, inv);
+  const needsInv = /\{(broj|iznos|rok|razdoblje|dana_kasni)\}/.test(tpl.body + tpl.subject);
+  $('#view').innerHTML = `
+    <div class="tpl-layout">
+      <div class="card tpl-list">${TEMPLATES.map(x => `<button data-n="${x.n}" class="${x.n === tpl.n ? 'active' : ''}">${x.n} · ${esc(x.name)}</button>`).join('')}</div>
+      <div class="card">
+        <div class="row" style="margin-bottom:12px">
+          <label style="flex:1">Klijent<select id="tc"><option value="">Bez klijenta</option>${state.clients.map(x => `<option value="${x.id}" ${x.id === tplSel.clientId ? 'selected' : ''}>${esc(x.naziv)}</option>`).join('')}</select></label>
+          ${needsInv ? `<label style="flex:1">Račun<select id="ti"><option value="">Odaberi račun</option>${invs.map(i => `<option value="${i.id}" ${i.id === tplSel.invId ? 'selected' : ''}>${esc(i.broj)} · ${esc(i.razdoblje)}</option>`).join('')}</select></label>` : ''}
+        </div>
+        <div class="muted" style="font-size:13px">Naslov</div>
+        <div style="font-weight:600;margin:2px 0 12px">${esc(out.subject)}</div>
+        <pre class="mail">${esc(out.body)}</pre>
+        <p class="muted" style="font-size:13px">Dijelove u [uglatim zagradama] prilagodi prije slanja.</p>
+        <div class="row">
+          <button class="btn primary" id="copy">Kopiraj tekst</button>
+          <button class="btn" id="mailto">Otvori u mailu</button>
+        </div>
+      </div>
+    </div>`;
+  $('#view').querySelectorAll('.tpl-list button').forEach(b => b.onclick = () => { tplSel.n = b.dataset.n; renderPredlosci(); });
+  $('#tc').onchange = e => { tplSel.clientId = e.target.value; tplSel.invId = ''; renderPredlosci(); };
+  if ($('#ti')) $('#ti').onchange = e => { tplSel.invId = e.target.value; renderPredlosci(); };
+  $('#copy').onclick = () => {
+    const text = `${out.subject}\n\n${out.body}`;
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Kopirano'), () => toast('Kopiranje nije uspjelo, označi tekst ručno'));
+  };
+  $('#mailto').onclick = () => { window.location.href = `mailto:${encodeURIComponent(c?.email || '')}?subject=${encodeURIComponent(out.subject)}&body=${encodeURIComponent(out.body)}`; };
+}
+
+/* ---------- Postavke ---------- */
+function renderPostavke() {
+  const s = state.settings;
+  const f = (k, label, type='text', extra='') => `<label>${label}<input name="${k}" type="${type}" value="${esc(s[k] ?? '')}" ${extra}></label>`;
+  $('#view').innerHTML = `
+    <div class="card">
+      <h2>Moji podaci</h2>
+      <form class="grid" id="sf">
+        ${f('ime','Ime i prezime (potpis u mailovima)')}
+        ${f('obrt','Naziv obrta')}
+        ${f('email','E-mail','email')}
+        ${f('iban','IBAN')}
+        ${f('rokDana','Rok plaćanja (dana)','number','min="1"')}
+        ${f('danRacuna','Dan izdavanja računa u mjesecu','number','min="1" max="28"')}
+        ${f('prag','Godišnji prag paušala','number','min="0"')}
+        ${f('valuta','Valuta (ISO kod)')}
+        ${f('linkTermin','Link na rezervaciju termina','url')}
+        ${f('linkUpitnik','Link na onboarding upitnik','url')}
+      </form>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="saveS">Spremi postavke</button></div>
+    </div>
+    <div class="card">
+      <h2>Sigurnosna kopija</h2>
+      <p class="muted" style="margin-top:0">Podaci se spremaju samo u ovom pregledniku na ovom uređaju. Redovito preuzmi kopiju: ako obrišeš podatke preglednika ili promijeniš računalo, kopijom ih vraćaš.</p>
+      <div class="row">
+        <button class="btn" id="exp">Preuzmi kopiju (.json)</button>
+        <label class="btn" style="flex-direction:row;cursor:pointer">Učitaj kopiju<input type="file" id="imp" accept="application/json" style="display:none"></label>
+        <button class="btn" id="csv">Preuzmi račune (.csv)</button>
+        <button class="btn" id="copyBk">Kopiraj kopiju kao tekst</button>
+      </div>
+      <details style="margin-top:12px"><summary class="muted">Učitaj kopiju iz teksta</summary>
+        <textarea id="pasteArea" style="width:100%;margin-top:8px" placeholder="Zalijepi tekst kopije ovdje"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="pasteBk">Učitaj</button></div>
+      </details>
+    </div>
+    <div class="card">
+      <h2>Primjer i početak</h2>
+      <p class="muted" style="margin-top:0">Učitaj izmišljene klijente da vidiš kako dashboard radi, a kad krećeš sa stvarnim klijentima, obriši sve.</p>
+      <div class="row"><button class="btn" id="demo">Učitaj primjer</button><button class="btn danger" id="wipe">Obriši sve podatke</button></div>
+    </div>`;
+  $('#saveS').onclick = () => {
+    new FormData($('#sf')).forEach((v, k) => s[k] = ['rokDana','danRacuna','prag'].includes(k) ? Number(v) : v);
+    save(); render(); toast('Postavke spremljene');
+  };
+  $('#exp').onclick = () => download(`onboarding-kopija-${iso(today())}.json`, JSON.stringify(state, null, 2), 'application/json');
+  $('#csv').onclick = () => {
+    const head = ['Broj','Klijent','Razdoblje','Iznos','Izdan','Rok','Uplata','Status','Dana kašnjenja','KPR'];
+    const lines = state.invoices.map(inv => { const i = invoiceInfo(inv); const c = clientById(inv.clientId);
+      return [inv.broj, c?.naziv || '', inv.razdoblje, inv.iznos, inv.izdan, iso(i.rok), inv.uplata || '', i.status, i.late, inv.kpr ? 'da' : 'ne']; });
+    const csv = [head, ...lines].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+    download(`racuni-${iso(today())}.csv`, '﻿' + csv, 'text/csv');
+  };
+  $('#imp').onchange = e => {
+    const file = e.target.files[0]; if (!file) return;
+    file.text().then(txt => { const d = JSON.parse(txt); if (!d.settings || !Array.isArray(d.clients)) throw new Error();
+      return ask('Učitavanje kopije zamjenjuje sve trenutne podatke. Nastaviti?').then(ok => { if (!ok) return;
+      state = Object.assign(defaultState(), d); save(); render(); toast('Kopija učitana'); }); }).catch(() => toast('Datoteka nije ispravna kopija'));
+  };
+  $('#demo').onclick = () => (state.clients.length ? ask('Primjer zamjenjuje trenutne podatke. Nastaviti?') : Promise.resolve(true)).then(ok => { if (!ok) return; state = demoState(); save(); render(); toast('Primjer učitan'); });
+  $('#wipe').onclick = () => ask('Obrisati sve klijente, račune i postavke? Ovo se ne može poništiti.').then(ok => { if (!ok) return; state = defaultState(); save(); render(); });
+  $('#copyBk').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(JSON.stringify(state)) : Promise.reject()).then(() => toast('Kopija je u međuspremniku: zalijepi je u datoteku ili bilješku'), () => toast('Kopiranje nije uspjelo'));
+  $('#pasteBk').onclick = () => { const t = $('#pasteArea').value.trim(); if (!t) { toast('Zalijepi kopiju u polje'); return; }
+    let d; try { d = JSON.parse(t); if (!d.settings || !Array.isArray(d.clients)) throw 0; } catch (e) { toast('Tekst nije ispravna kopija'); return; }
+    ask('Učitavanje kopije zamjenjuje sve trenutne podatke. Nastaviti?').then(ok => { if (!ok) return; state = Object.assign(defaultState(), d); save(); render(); toast('Kopija učitana'); }); };
+}
+function download(name, content, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function demoState() {
+  const t = today(), d = n => iso(addDays(t, n)), m = new Date(t.getFullYear(), t.getMonth(), 1);
+  const s = defaultState();
+  s.settings = { ...s.settings, ime:'Ana Primjer', obrt:'Primjer Social, obrt za marketing', email:'ana@primjer.hr', linkTermin:'https://calendar.google.com/', linkUpitnik:'https://forms.google.com/' };
+  const all5 = Object.fromEntries(PHASES.slice(0,5).flatMap(p => p.tasks).map(x => [x.id, true]));
+  s.clients = [
+    { id:'c1', naziv:'Cvjećarnica Lavanda', kontakt:'Ivana Horvat', email:'ivana@primjer.hr', izvor:'Web obrazac', status:'Aktivan', paket:'Standard: 12 objava, 4 reela', iznos:450, datumUpita:d(-80), pocetak:d(-60), checklist: all5 },
+    { id:'c2', naziv:'Fizio centar Pokret', kontakt:'Marko Babić', email:'marko@primjer.hr', izvor:'Preporuka', status:'Aktivan', paket:'Osnovni: 8 objava, 2 reela', iznos:380, datumUpita:d(-50), pocetak:d(-30), checklist: all5 },
+    { id:'c3', naziv:'Kava bar Zrno', kontakt:'Petra Kovač', email:'petra@primjer.hr', izvor:'Instagram', status:'Ponuda poslana', paket:'Plus: 16 objava, 6 reelova', iznos:500, datumUpita:d(-8), datumPoziva:d(-5), datumPonude:d(-4), checklist:{ f1a:true, f1b:true, f2a:true, f2b:true, f2c:true, f3a:true } },
+    { id:'c4', naziv:'Pekara Klas', kontakt:'Luka Marić', email:'luka@primjer.hr', izvor:'Web obrazac', status:'Novi upit', datumUpita:d(0), checklist:{ f1a:true } },
+    { id:'c5', naziv:'Studio joge Prana', kontakt:'Maja Novak', email:'maja@primjer.hr', izvor:'Preporuka', status:'Ugovor potpisan', paket:'Osnovni: 8 objava, 2 reela', iznos:380, datumUpita:d(-12), datumPoziva:d(-10), datumPonude:d(-9), pocetak:d(3), checklist:{ f1a:true, f1b:true, f2a:true, f2b:true, f2c:true, f3a:true, f4a:true, f4b:true, f4c:true, f5a:true } }
+  ];
+  const pm = new Date(m.getFullYear(), m.getMonth()-1, 1);
+  const per = d0 => `${monthName(d0)} ${d0.getFullYear()}.`;
+  s.invoices = [
+    { id:'i1', broj:'1-1-1', clientId:'c1', razdoblje: per(pm), mjesec: ym(pm), iznos:450, izdan: iso(pm), uplata: iso(addDays(pm, 5)), kpr:true },
+    { id:'i2', broj:'2-1-1', clientId:'c2', razdoblje: per(pm), mjesec: ym(pm), iznos:380, izdan: iso(pm), uplata: iso(addDays(pm, 7)), kpr:true },
+    { id:'i3', broj:'3-1-1', clientId:'c1', razdoblje: per(m), mjesec: ym(m), iznos:450, izdan: iso(m), uplata: iso(addDays(m, 6)), kpr:true },
+    { id:'i4', broj:'4-1-1', clientId:'c2', razdoblje: per(m), mjesec: ym(m), iznos:380, izdan: iso(m), napomena:'Klijent javio da plaća idući tjedan.' },
+    { id:'i5', broj:'5-1-1', clientId:'c5', razdoblje:'prvi mjesec', mjesec: ym(m), iznos:380, izdan: d(-2) }
+  ];
+  return s;
+}
+
+/* ---------- Navigacija ---------- */
+let current = 'danas';
+const VIEWS = { danas: renderDanas, klijenti: renderKlijenti, naplata: renderNaplata, predlosci: renderPredlosci, postavke: renderPostavke };
+function go(v) { current = v; document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === v)); render(); window.scrollTo(0, 0); }
+function render() {
+  $('#appTitle').textContent = state.settings.obrt ? `${state.settings.obrt}` : 'Onboarding dashboard';
+  $('#appSub').textContent = state.settings.ime ? `Onboarding i naplata · ${state.settings.ime}` : 'Od prvog upita do naplate, na jednom mjestu';
+  renderKpis(); VIEWS[current]();
+}
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.view));
+render();
+</script>
+</body>
+</html>
