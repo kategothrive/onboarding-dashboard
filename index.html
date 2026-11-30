@@ -17,6 +17,7 @@
   header .sub { color: var(--muted); font-size: 13px; }
   nav { display: flex; gap: 4px; flex-wrap: wrap; }
   nav button { border: 0; background: none; padding: 8px 12px; border-radius: 8px; font: inherit; cursor: pointer; color: var(--muted); }
+  nav a.navlink { padding: 8px 12px; border-radius: 8px; color: var(--accent); text-decoration: none; border: 1px solid var(--accent-soft); }
   nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
   main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 60px; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
@@ -25,6 +26,8 @@
   .kpi .value { font-size: 22px; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .kpi.bad .value { color: var(--bad); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+  .card.welcome { background: var(--accent-soft); border-color: #c9ddd5; }
+  a.btnlink { display: inline-block; background: var(--accent); color: #fff; padding: 7px 12px; border-radius: 8px; font-size: 14px; text-decoration: none; }
   .card h2 { font-size: 16px; margin: 0 0 12px; }
   .card h3 { font-size: 14px; margin: 16px 0 8px; }
   .muted { color: var(--muted); }
@@ -96,6 +99,7 @@
     <button data-view="naplata">Naplata</button>
     <button data-view="predlosci">Predlošci</button>
     <button data-view="postavke">Postavke</button>
+    <a href="upute.html" class="navlink">Upute</a>
   </nav>
 </header>
 
@@ -327,7 +331,13 @@ function renderDanas() {
   const tasks = buildTasks();
   const t = today();
   const days = ['nedjelja','ponedjeljak','utorak','srijeda','četvrtak','petak','subota'];
-  $('#view').innerHTML = `
+  const welcome = state.clients.length ? '' : `
+    <div class="card welcome">
+      <h2>Dobro došao/la! Prvi put si ovdje?</h2>
+      <p style="margin:0 0 12px">U 10 minuta pročitaj kako dashboard radi, a zatim u Postavkama učitaj primjer i isprobaj ga.</p>
+      <div class="row"><a class="btnlink" href="upute.html">Pročitaj upute</a><button class="btn" id="goSet">Otvori Postavke</button></div>
+    </div>`;
+  $('#view').innerHTML = welcome + `
     <div class="card">
       <div class="row spread"><h2>Danas, ${days[t.getDay()]} ${fmtD(t)}</h2><span class="muted">${tasks.length} ${tasks.length === 1 ? 'zadatak' : (tasks.length % 10 >= 2 && tasks.length % 10 <= 4 && (tasks.length < 10 || tasks.length > 20)) ? 'zadatka' : 'zadataka'}</span></div>
       ${tasks.length ? tasks.map((x, idx) => `
@@ -349,6 +359,7 @@ function renderDanas() {
         <tr><td>Svaki petak</td><td>Tjedni update</td><td class="hide-sm">11</td></tr>
       </table>
     </div>`;
+  if ($('#goSet')) $('#goSet').onclick = () => go('postavke');
   $('#view').querySelectorAll('button[data-act]').forEach(b => b.onclick = () => {
     const x = tasks[Number(b.dataset.i)];
     if (b.dataset.act === 'tpl') openTemplate(x.tpl, x.clientId, x.invId);

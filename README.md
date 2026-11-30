@@ -1,5 +1,7 @@
 # Onboarding sustav za freelancere
 
+**Uživo:** [dashboard](https://kategothrive.github.io/onboarding-dashboard/) · [upute](https://kategothrive.github.io/onboarding-dashboard/upute.html)
+
 Sve što freelanceru treba da klijent od prvog upita do zadnjeg računa zna što se događa: dashboard, upitnici za klijente, predlošci mailova i meta promptovi za Claude, kojima cijeli sustav prilagodiš svom poslovanju.
 
 Šablona je napisana za social media freelancera s paušalnim obrtom, hrvatskim klijentima i mjesečnim paketom koji se plaća unaprijed. Ako radiš drukčije, kreni od meta promptova.
@@ -8,6 +10,7 @@ Sve što freelanceru treba da klijent od prvog upita do zadnjeg računa zna što
 
 | Datoteka | Čemu služi |
 | --- | --- |
+| `upute.html` | Jednostavne upute: što je dashboard, čemu služi i kako se koristi, korak po korak |
 | `index.html` | Dashboard: današnji zadaci, klijenti s koracima onboardinga, naplata s podsjetnicima, 17 predložaka mailova |
 | `forms/kreiraj-upitnike.gs` | Skripta koja u tvom Google Driveu izradi dva upitnika: upit za nove klijente i onboarding upitnik |
 | `prompts/META-PROMPTOVI.md` | 10 meta promptova kojima Claude prilagodi vodič, mailove, ponudu, ugovor, upitnike i dashboard tvom poslu |

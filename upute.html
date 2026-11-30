@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upute: onboarding dashboard</title>
+<style>
+  :root { --bg:#f6f5f2; --card:#fff; --ink:#1d1d1b; --muted:#6b6a66; --line:#e4e2dc; --accent:#2f5d50; --soft:#e3eeea; --warm:#fdf3e1; --warm-ink:#8a5a12; }
+  * { box-sizing:border-box; min-width:0; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; overflow-x:clip; }
+  a { color:var(--accent); }
+  header.top { background:var(--card); border-bottom:1px solid var(--line); padding:12px max(5vw,16px); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; position:sticky; top:0; z-index:5; }
+  header.top strong { font-size:16px; }
+  .btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; padding:10px 16px; border-radius:9px; font-weight:600; font-size:15px; }
+  .btn.ghost { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  .wrap { max-width:860px; margin:0 auto; padding:0 max(5vw,16px); }
+  .hero { padding:44px 0 28px; }
+  .hero h1 { font-size:clamp(30px,5vw,44px); line-height:1.1; margin:0 0 14px; text-wrap:balance; }
+  .hero p { font-size:19px; color:#3b3a36; margin:0 0 20px; max-width:640px; }
+  nav.toc { display:flex; gap:8px; overflow-x:auto; padding:4px 0 18px; }
+  nav.toc a { flex:none; text-decoration:none; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:6px 13px; font-size:14px; color:var(--ink); }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:clamp(20px,4vw,32px); margin-bottom:18px; scroll-margin-top:80px; }
+  h2 { font-size:24px; line-height:1.2; margin:0 0 12px; }
+  h3 { font-size:18px; margin:22px 0 6px; }
+  p { margin:0 0 12px; }
+  .note { background:var(--warm); color:var(--warm-ink); border-radius:10px; padding:12px 16px; font-size:16px; margin:14px 0 0; }
+  .tip { background:var(--soft); border-radius:10px; padding:12px 16px; font-size:16px; margin:14px 0 0; }
+  .road { list-style:none; padding:0; margin:16px 0 0; display:grid; gap:10px; }
+  .road li { display:grid; grid-template-columns:44px 1fr; gap:12px; align-items:start; }
+  .road .n { width:44px; height:44px; border-radius:50%; background:var(--soft); color:var(--accent); font-weight:700; display:grid; place-items:center; font-size:17px; }
+  .road .loop .n { background:var(--accent); color:#fff; }
+  .road b { display:block; }
+  .road span.t { color:var(--muted); font-size:15.5px; }
+  .steps { counter-reset:s; list-style:none; padding:0; margin:12px 0 0; }
+  .steps li { counter-increment:s; position:relative; padding:0 0 14px 44px; }
+  .steps li::before { content:counter(s); position:absolute; left:0; top:0; width:30px; height:30px; border-radius:8px; background:var(--accent); color:#fff; font-weight:700; display:grid; place-items:center; font-size:15px; }
+  .tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:14px; }
+  .tabs div { border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .tabs b { display:block; margin-bottom:4px; color:var(--accent); }
+  .tabs p { font-size:15.5px; margin:0; }
+  table { width:100%; border-collapse:collapse; font-size:15.5px; margin-top:10px; }
+  th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-size:13px; font-weight:600; }
+  td:first-child { font-weight:600; white-space:nowrap; }
+  details { border-bottom:1px solid var(--line); padding:12px 0; }
+  details summary { cursor:pointer; font-weight:600; }
+  details p { margin:8px 0 0; }
+  footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 0 50px; }
+  @media (max-width:600px) { body { font-size:16px; } td:first-child { white-space:normal; } .hero p { font-size:17px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <strong>Upute za onboarding dashboard</strong>
+  <a class="btn" href="index.html">Otvori dashboard</a>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Tvoj pomoćnik za klijente, objašnjen jednostavno</h1>
+    <p>Ovo je alat koji te svako jutro podsjeti što trebaš napraviti za svoje klijente: kome odgovoriti, kome poslati ponudu, tko ti duguje novac i što tko čeka od tebe. Čitanje ovih uputa traje 10 minuta.</p>
+    <a class="btn" href="index.html">Otvori dashboard</a>
+  </div>
+
+  <nav class="toc">
+    <a href="#sto">Što je ovo</a>
+    <a href="#zasto">Zašto ti treba</a>
+    <a href="#put">Put klijenta</a>
+    <a href="#pocetak">Prvih 10 minuta</a>
+    <a href="#svaki-dan">Svaki dan</a>
+    <a href="#kartice">Kartice</a>
+    <a href="#podaci">Tvoji podaci</a>
+    <a href="#upitnici">Upitnici</a>
+    <a href="#prilagodba">Prilagodba</a>
+    <a href="#pojmovi">Pojmovi</a>
+    <a href="#pitanja">Pitanja</a>
+  </nav>
+
+  <section id="sto">
+    <h2>Što je ovo?</h2>
+    <p>Zamisli bilježnicu koja zna računati i pamtiti datume. Upišeš u nju klijente i račune, a ona ti sama kaže: „Danas pošalji ponudu Ani, a Marko kasni s plaćanjem 10 dana.”</p>
+    <p>To je ovaj dashboard. Riječ <b>dashboard</b> znači „ploča s instrumentima”, kao ona u autu: na jednom mjestu vidiš sve što je važno.</p>
+    <p>A <b>onboarding</b> je sve što se događa od trenutka kad ti se klijent prvi put javi do trenutka kad suradnja normalno teče. Kao prvi dan u novoj školi: netko te treba dočekati, pokazati ti gdje je što i reći ti pravila. Ako je taj prvi dan dobar, sve poslije ide lakše.</p>
+  </section>
+
+  <section id="zasto">
+    <h2>Zašto ti treba?</h2>
+    <p>Kad imaš jednog klijenta, sve pamtiš u glavi. Kad ih imaš pet, počnu se događati ovakve stvari:</p>
+    <ul>
+      <li>Zaboraviš odgovoriti na upit, a klijent ode nekom drugom.</li>
+      <li>Pošalješ ponudu i onda se nikad ne javiš ponovno, pa ne znaš je li je klijent uopće vidio.</li>
+      <li>Netko ti ne plati račun, a ti to primijetiš tek nakon mjesec dana.</li>
+      <li>Klijent te pita „što ste radili ovaj mjesec?”, a ti nemaš spreman odgovor.</li>
+    </ul>
+    <p>Dashboard rješava baš to. On pamti umjesto tebe i svako jutro ti složi popis zadataka. Ti samo radiš ono što piše.</p>
+    <div class="tip"><b>Ukratko:</b> manje stresa za tebe, a klijent stalno zna što se događa. Zadovoljan klijent ostaje dulje i preporučuje te drugima.</div>
+  </section>
+
+  <section id="put">
+    <h2>Put klijenta u 8 koraka</h2>
+    <p>Svaki klijent prolazi isti put, kao igrač kroz razine u igrici. Dashboard za svakog klijenta prati na kojoj je razini.</p>
+    <ol class="road">
+      <li><span class="n">1</span><div><b>Upit</b><span class="t">Klijent ispuni kratki upitnik na tvom webu. Ti mu u roku od 24 sata odgovoriš i pošalješ link da sam odabere termin razgovora.</span></div></li>
+      <li><span class="n">2</span><div><b>Uvodni poziv</b><span class="t">30 minuta razgovora. Ti uglavnom slušaš što klijent želi postići.</span></div></li>
+      <li><span class="n">3</span><div><b>Ponuda</b><span class="t">Najkasnije 24 sata nakon poziva šalješ ponudu na jednoj stranici. Ako se ne javi, podsjetiš ga 3. i 7. dan.</span></div></li>
+      <li><span class="n">4</span><div><b>Ugovor i prvi račun</b><span class="t">Klijent potpiše ugovor online i plati prvi mjesec. Tek tada počinješ raditi.</span></div></li>
+      <li><span class="n">5</span><div><b>Kickoff</b><span class="t">„Početni udarac”, kao u nogometu. Klijent ispuni upitnik o svom poslu, pošalje ti logo i fotografije, a vi na pozivu dogovorite plan.</span></div></li>
+      <li class="loop"><span class="n">6</span><div><b>Tekuća suradnja (svaki mjesec)</b><span class="t">Radiš objave, klijent ih odobrava, petkom mu pošalješ kratki pregled tjedna, a do 5. u mjesecu izvještaj.</span></div></li>
+      <li class="loop"><span class="n">7</span><div><b>Naplata (svaki mjesec)</b><span class="t">1. u mjesecu šalješ račun. Ako klijent kasni, dashboard ti kaže kad i kako ga ljubazno podsjetiti.</span></div></li>
+      <li><span class="n">8</span><div><b>Završetak</b><span class="t">Kad suradnja završi, sve uredno predaš i zamoliš klijenta za preporuku. Lijep kraj znači novi klijent preko preporuke.</span></div></li>
+    </ol>
+    <div class="note">Koraci 6 i 7 vrte se u krug svaki mjesec, dok god radite zajedno.</div>
+  </section>
+
+  <section id="pocetak">
+    <h2>Prvih 10 minuta</h2>
+    <p>Ovo napraviš samo jednom.</p>
+    <ol class="steps">
+      <li><b>Otvori dashboard.</b> Klikni gumb „Otvori dashboard” na vrhu ove stranice. Ništa se ne instalira i ne treba ti lozinka.</li>
+      <li><b>Klikni „Postavke”</b> (gore desno) i upiši svoje ime, naziv obrta, za koliko dana klijent mora platiti račun i koji dan u mjesecu izdaješ račune. Klikni „Spremi postavke”.</li>
+      <li><b>Isprobaj na primjeru.</b> U Postavkama klikni „Učitaj primjer”. Pojavit će se izmišljeni klijenti, pa možeš klikati i gledati kako sve radi. Ništa ne možeš pokvariti.</li>
+      <li><b>Pogledaj karticu „Danas”.</b> Vidjet ćeš popis zadataka za izmišljene klijente. Klikni na „Predložak” kod nekog zadatka i vidjet ćeš gotov mail.</li>
+      <li><b>Obriši primjer.</b> Kad ti je jasno kako radi, u Postavkama klikni „Obriši sve podatke”.</li>
+      <li><b>Upiši prvog pravog klijenta.</b> Kartica „Klijenti”, gumb „+ Novi klijent”. Dovoljan je naziv, ostalo možeš dopisati kasnije.</li>
+    </ol>
+  </section>
+
+  <section id="svaki-dan">
+    <h2>Svaki dan: 5 minuta ujutro</h2>
+    <p>Navika je jednostavna, kao pranje zubi:</p>
+    <ol class="steps">
+      <li>Otvori dashboard i karticu <b>„Danas”</b>.</li>
+      <li>Kreni od zadataka označenih kao <b>„Hitno”</b> (crveno), pa <b>„Danas”</b> (narančasto).</li>
+      <li>Klikni <b>„Predložak”</b>. Dashboard ti pokaže gotov mail u koji je već upisao ime klijenta, iznos i datum.</li>
+      <li>Prilagodi dijelove u <b>[uglatim zagradama]</b>, klikni „Kopiraj tekst” i pošalji mail iz svog maila.</li>
+      <li>Vrati se u dashboard i označi korak kao gotov: kod klijenta kvačicom u njegovim koracima, kod računa upisom datuma uplate, a kod mjesečnih zadataka gumbom „Gotovo”.</li>
+    </ol>
+    <div class="tip">Dashboard nikad ne šalje mailove sam. On pripremi tekst, a ti odlučiš hoćeš li ga poslati. Tako nikad ne ode nešto što nisi pročitao.</div>
+  </section>
+
+  <section id="kartice">
+    <h2>Što je u kojoj kartici</h2>
+    <p>Na vrhu dashboarda je pet kartica. Iznad svake je traka s brojkama: koliko imaš aktivnih klijenata, koliko zarađuješ mjesečno, koliko ti duguju i koliko si još daleko od praga do kojeg smiješ zaraditi kao paušalni obrt.</p>
+    <div class="tabs">
+      <div><b>Danas</b><p>Popis zadataka za danas, složen po važnosti. Ovo je tvoja početna točka svaki dan.</p></div>
+      <div><b>Klijenti</b><p>Svi klijenti, poredani po statusu. Klik na klijenta otvara njegove podatke i kvačice za svaki korak puta.</p></div>
+      <div><b>Naplata</b><p>Svi računi. Dashboard sam računa kasni li netko i koliko dana. Što je redak crveniji, to je kašnjenje veće.</p></div>
+      <div><b>Predlošci</b><p>17 gotovih mailova za svaki korak: od prvog odgovora do molbe za preporuku. Odabereš klijenta i mail se sam popuni.</p></div>
+      <div><b>Postavke</b><p>Tvoji podaci, sigurnosna kopija i gumb za primjer.</p></div>
+    </div>
+  </section>
+
+  <section id="podaci">
+    <h2>Gdje su moji podaci?</h2>
+    <p>Svi podaci spremaju se <b>samo u tvom pregledniku, na tvom računalu</b>. Zamisli ladicu u stolu: što staviš unutra, ostaje u toj ladici. Nitko drugi je ne može otvoriti, čak ni netko tko otvori isti link na svom računalu. Njegova ladica je prazna i ima svoje stvari.</p>
+    <p>To je dobro jer su podaci tvojih klijenata sigurni. Ali ima i jedna kvaka: ako obrišeš povijest preglednika ili otvoriš dashboard na drugom računalu ili mobitelu, tamo je ladica prazna.</p>
+    <div class="note"><b>Zato jednom tjedno napravi sigurnosnu kopiju:</b> Postavke → „Preuzmi kopiju (.json)”. Spremi tu datoteku na Google Drive. Ako ikad izgubiš podatke ili prijeđeš na drugo računalo, u Postavkama klikneš „Učitaj kopiju” i sve je natrag.</div>
+  </section>
+
+  <section id="upitnici">
+    <h2>Upitnici za klijente</h2>
+    <p>Trebaju ti dva upitnika (Google Forms). Ne moraš ih slagati sam: postoji gotova skripta koja ih napravi u minuti.</p>
+    <h3>Koja dva?</h3>
+    <ul>
+      <li><b>Upit za nove klijente</b>: 8 kratkih pitanja koje klijent ispuni prije prvog razgovora. Tako unaprijed znaš što želi i koliki mu je proračun.</li>
+      <li><b>Onboarding upitnik</b>: klijent ga ispuni nakon potpisa ugovora. Iz njega saznaš sve što ti treba za prvi mjesec rada.</li>
+    </ul>
+    <h3>Kako ih napraviti</h3>
+    <ol class="steps">
+      <li>Otvori <a href="https://script.google.com" rel="noopener">script.google.com</a> i klikni „Novi projekt”.</li>
+      <li>Otvori datoteku <a href="https://github.com/kategothrive/onboarding-dashboard/blob/main/forms/kreiraj-upitnike.gs" rel="noopener">kreiraj-upitnike.gs</a>, kopiraj cijeli tekst i zalijepi ga umjesto onoga što je u projektu.</li>
+      <li>Na vrhu, u dijelu POSTAVKE, upiši svoje ime, obrt i e-mail.</li>
+      <li>Klikni „Pokreni”. Google će tražiti dopuštenje: odobri ga, to je tvoja vlastita skripta.</li>
+      <li>Dolje u „Zapisniku izvršavanja” dobiješ linkove na oba upitnika. Link na onboarding upitnik upiši u Postavke dashboarda.</li>
+    </ol>
+  </section>
+
+  <section id="prilagodba">
+    <h2>Kako sve prilagoditi sebi</h2>
+    <p>Sve je napravljeno za freelancera koji vodi društvene mreže, ima paušalni obrt i klijenti mu plaćaju mjesečno unaprijed. Ako ti radiš malo drukčije, ništa ne prepisuješ ručno. Za to služe <b>meta promptovi</b>.</p>
+    <p>Prompt je poruka koju napišeš Claudeu. <b>Meta prompt</b> je gotova, pažljivo složena poruka koja Claudea vodi korak po korak, kao recept. Ti je samo kopiraš i odgovaraš na pitanja.</p>
+    <ol class="steps">
+      <li>Otvori <a href="https://github.com/kategothrive/onboarding-dashboard/blob/main/prompts/META-PROMPTOVI.md" rel="noopener">datoteku s meta promptovima</a>.</li>
+      <li>U Claudeu napravi novi projekt i u njega dodaj datoteke iz ovog repozitorija.</li>
+      <li>Kopiraj <b>meta prompt 1</b>. Claude će te ispitivati jedno po jedno pitanje o tvom poslu, kao na razgovoru za posao, i na kraju napraviti tvoj „Profil poslovanja”.</li>
+      <li>Redom pokreni ostale promptove. Svaki prilagodi jedan dio: vodič, mailove u tvom stilu pisanja, ponudu, ugovor, upitnike, dashboard i automatizacije.</li>
+      <li>Zadnji prompt provjeri slaže li se sve: rokovi, cijene i brojevi predložaka.</li>
+    </ol>
+    <div class="tip">Cijeli vodič s pravilima, rokovima i svim mailovima nalazi se u <a href="https://github.com/kategothrive/onboarding-dashboard/blob/main/docs/vodic.md" rel="noopener">vodiču kroz flow</a>. Ove upute su kratka verzija za početak.</div>
+  </section>
+
+  <section id="pojmovi">
+    <h2>Mali rječnik pojmova</h2>
+    <table>
+      <tr><th>Pojam</th><th>Što znači</th></tr>
+      <tr><td>Onboarding</td><td>Sve što radiš da novi klijent dobro krene: od prvog upita do početka rada.</td></tr>
+      <tr><td>Dashboard</td><td>Ploča na kojoj na jednom mjestu vidiš sve važno, kao ploča s instrumentima u autu.</td></tr>
+      <tr><td>Follow-up</td><td>Ljubazna poruka kojom se ponovno javiš kad netko ne odgovara, npr. 3 dana nakon ponude.</td></tr>
+      <tr><td>Kickoff</td><td>Prvi pravi sastanak nakon potpisa ugovora, na kojem dogovorite plan.</td></tr>
+      <tr><td>Predložak</td><td>Gotov mail koji samo malo prilagodiš i pošalješ.</td></tr>
+      <tr><td>Status</td><td>Gdje je klijent na svom putu: novi upit, ponuda poslana, aktivan…</td></tr>
+      <tr><td>Rok plaćanja</td><td>Do kojeg dana klijent mora platiti račun, npr. 8 dana od izdavanja.</td></tr>
+      <tr><td>Paušalni obrt</td><td>Najjednostavniji oblik obrta: plaćaš fiksni porez, a godišnje smiješ zaraditi do određenog iznosa (prag).</td></tr>
+      <tr><td>KPR</td><td>Knjiga prometa: popis u koji paušalist upisuje svaku uplatu koju primi.</td></tr>
+      <tr><td>eRačun</td><td>Račun koji se šalje elektronički kroz poseban sustav. Od 1. 1. 2027. paušalisti ga moraju slati tvrtkama.</td></tr>
+      <tr><td>Meta prompt</td><td>Gotov „recept” za Claudea kojim prilagodiš sve dokumente svom poslu.</td></tr>
+    </table>
+  </section>
+
+  <section id="pitanja">
+    <h2>Česta pitanja</h2>
+    <details><summary>Je li dashboard besplatan?</summary><p>Da. Nema pretplate, prijave ni reklama. To je jedna web stranica koja radi u tvom pregledniku.</p></details>
+    <details><summary>Vidi li netko drugi moje klijente?</summary><p>Ne. Podaci su samo u tvom pregledniku na tvom računalu. Ni autor dashboarda ih ne vidi.</p></details>
+    <details><summary>Mogu li ga koristiti na mobitelu?</summary><p>Možeš, ali mobitel ima svoju „ladicu” s podacima, odvojenu od računala. Najbolje je odabrati jedan uređaj za rad, a na drugi po potrebi učitati sigurnosnu kopiju.</p></details>
+    <details><summary>Šalje li dashboard mailove umjesto mene?</summary><p>Ne. Pripremi tekst, a ti ga kopiraš i pošalješ iz svog maila. Tako uvijek znaš što je otišlo klijentu.</p></details>
+    <details><summary>Izdaje li dashboard račune?</summary><p>Ne. Račune izdaješ u svom programu za račune ili, od 2027. godine, kroz aplikaciju MIKROeRAČUN u ePoreznoj. U dashboard ih upisuješ da bi pratio tko je platio, a tko kasni. Pravila za račune uvijek provjeri s knjigovođom.</p></details>
+    <details><summary>Ja ne radim društvene mreže. Mogu li ga ipak koristiti?</summary><p>Možeš. Put klijenta isti je za većinu freelancera. Pokreni meta promptove i Claude će prilagoditi korake, mailove i dokumente tvom poslu.</p></details>
+    <details><summary>Nešto sam obrisao/la. Mogu li to vratiti?</summary><p>Samo iz sigurnosne kopije. Zato je redovito preuzimaj (Postavke → Preuzmi kopiju).</p></details>
+  </section>
+
+  <section style="text-align:center">
+    <h2>Spreman/na?</h2>
+    <p>Otvori dashboard, učitaj primjer i deset minuta se igraj. Najbrže se uči klikanjem.</p>
+    <a class="btn" href="index.html">Otvori dashboard</a>
+  </section>
+</div>
+<footer>Onboarding sustav za freelancere · GoThrive</footer>
+</body>
+</html>
